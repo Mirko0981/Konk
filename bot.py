@@ -500,7 +500,9 @@ async def reaction_update(ev:MessageReactionCountUpdated):
 async def startup(app):
     # MongoDB ulanishini deploy boshidayoq tekshiramiz; xato bo'lsa logda aniq ko'rinadi.
     await mongo.admin.command('ping')
-    await db.users.create_index('_id',unique=True);await db.participants.create_index([('contest_id',1),('user_id',1)],unique=True)
+    # MongoDB users kolleksiyasida _id indeksi avtomatik yaratiladi va unique.
+    # Uni qayta unique=True bilan yaratishga urinmaslik kerak.
+    await db.participants.create_index([('contest_id',1),('user_id',1)],unique=True)
     await db.referrals.create_index('invited_id',unique=True);await db.task_submissions.create_index([('task_id',1),('user_id',1)],unique=True);await db.posts.create_index([('channel_id',1),('channel_message_id',1)])
     await bot.set_webhook(WEBHOOK_BASE+WEBHOOK_PATH,allowed_updates=dp.resolve_used_update_types())
     log.info('Bot started; webhook=%s',WEBHOOK_BASE+WEBHOOK_PATH)
